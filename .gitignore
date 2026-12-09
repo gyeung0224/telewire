@@ -36,8 +36,8 @@ Thumbs.db
 
 # --- Local config / secrets --------------------------------------
 .env
-!.env.example
 .env.*
+!.env.example
 *.pem
 *.key
 

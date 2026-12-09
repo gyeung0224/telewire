@@ -1,7 +1,7 @@
 # Telewire
 An open-source, self-hosted Telegram live wire and translation desk for journalists.
 
-！[Telewire live stream dashboard](screenshot.png)
+![Telewire live stream dashboard](screenshot.png)
 
 ## Security & OPSEC Notice
 
