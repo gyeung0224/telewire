@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8"/>
+  <title>Telewire</title>
+  <link rel="stylesheet" href="/static/style.css?v=1">
+</head>
+<body>
+    <div class="topbar">
+        <h1>Channel Names Edit</h1>
+        <a class="btn" href="/">← Return</a>
+    </div>
+    <div> Please restart the app to apply changes.</div>
+    <!-- flash is for saved/deleted message -->
+    {% if flash %}<div class="flash">{{ flash }}</div>{% endif %}
+    {% if error %}<div class="error">{{ error }}</div>{% endif %}
+
+    <h2>New Translation</h2>
+    <form action="/translation/add" method="post">
+        <div class="controls">
+        <label>Channel ID<input class="small" type="text" name="id"></label>
+        <label>Handle<input class="small" type="text" name="handle" required></label>
+        <label>Translation<input class="small" type="text" name="translation" required></label>
+        <label>Important?<input class="importance" type="checkbox" name="importance" value="1"></label><br>
+        <button class="btn" type="submit">Save</button>
+        </div>
+    </form>
+
+  <h2>Current Translation（{{ rows|length }}）</h2>
+  <table>
+    <thead>
+      <tr><th>Channel ID</th><th>Handle</th><th>Channel Name</th><th class="nowrap">Important?</th><th class="nowrap">Operation</th></tr>
+    </thead>
+    <tbody>
+    {% for r in rows[1:] %}
+        <tr>
+            <td>{{ r.id }}</td>
+            <td>{{ r.handle }}</td>
+            <td>{{ r.translation }}</td>
+            <td>{{ "✓" if r.importance == "1" else "-"}}</td>
+            <td class="nowrap">
+            <form action="/translation/delete" method="post" onsubmit="return confirm('Delete {{ r.handle }}?')">
+                <input type="hidden" name="handle" value="{{ r.handle }}">
+                <button class="btn" type="submit">Delete</button>
+            </form>
+            <details>
+                <summary class="btn">Edit</summary>
+                <!-- even edit route use add, as it's just an overwrite-->
+                <form action="/translation/add" method="post" style="margin-top:.4rem;">
+                    <label>Channel ID<br><input class="small" type="text" name="id" value="{{ r.id }}"></label><br>
+                    <label>Handle<br><input class="small" type="text" name="handle" value="{{ r.handle }}"></label><br>
+                    <label>Channel Name<br><input class="small" type="text" name="translation" value="{{ r.translation }}"></label><br>
+                    <label>Important?<br><input class="importance" type="checkbox" name="importance" value="1" {{" checked" if r.importance == "0" else ""}}></label><br>
+                    <button class="btn" type="submit">Update</button>
+                </form>
+            </details>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+</body>
+</html>

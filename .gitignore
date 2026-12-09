@@ -1,0 +1,49 @@
+# --- Python ------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.so
+*.pyd
+*.pyc
+
+# --- Virtual environments ---------------------------------------
+venv/
+.venv/
+env/
+# (add any other venv names you use)
+
+# --- Build & packaging artefacts --------------------------------
+build/
+dist/
+*.egg-info/
+*.egg
+*.whl
+
+# --- Installer / vendor build fluff -----------------------------
+vendor/**/build/
+vendor/**/dist/
+vendor/**/*.egg-info/
+
+# --- Logs & runtime files ---------------------------------------
+*.log
+*.sqlite3
+*.pid
+*.tmp
+data/
+
+# --- OS noise ----------------------------------------------------
+.DS_Store
+Thumbs.db
+
+# --- Local config / secrets --------------------------------------
+.env
+!.env.example
+.env.*
+*.pem
+*.key
+
+# --- Session -----------------------------------------------------
+*.session
+*.db
+
+# --- Curated channels ---------------------------------------------
+tca/channels.csv

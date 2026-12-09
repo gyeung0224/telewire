@@ -1,0 +1,32 @@
+[project]
+name = "telewire"
+version = "0.1.0"
+description = "An open-source, self-hosted Telegram live wire and translation desk for journalists."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.119.0",
+  "uvicorn[standard]>=0.38.0",
+  "Jinja2>=3.1.6",
+  "python-multipart>=0.0.9",
+  "telethon>=1.41.2",
+  "openai>=2.5.0",
+  "langdetect>=1.0.9",
+  "python-dotenv>=1.1.1",
+  "pydantic>=2.12.0",
+]
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["tca*"]
+
+[tool.setuptools.package-data]
+tca = [
+  "db/migrations/*.sql",
+  "web/templates/*.html",
+  "web/static/**/*",
+]

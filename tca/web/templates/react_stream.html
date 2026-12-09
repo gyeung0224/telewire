@@ -1,0 +1,199 @@
+<!doctype html>
+<html>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1"/>
+        <title>Telewire</title>
+        <link rel="icon" href="/static/favicon.ico">
+        <link rel="stylesheet" href="/static/style.css" />
+        <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+    </head>
+    <body>
+        <header>
+            <div>
+                <strong>Telewire v0.1</strong>
+                <div class="meta">
+                    <small>London time: <span id="lt"></span></small><br>
+                    <a href="/translation">Channel names edit</a><br>
+                    <button
+                        type="button"
+                        id="restart-app-button"
+                        class="restart-app-button"
+                    >
+                        Close app
+                    <!-- the button label here can be changed to Restart app if telewire is run as service with auto restart-->
+                    </button>
+
+                    <span
+                        id="restart-app-status"
+                        role="status"
+                        aria-live="polite"
+                    ></span>
+
+                </div>
+            </div>
+        
+        </header>
+
+        <div class="grid">
+            <aside class="card">
+                <div class="meta row-head">
+                    <div><strong>Folders</strong></div>
+                </div>
+
+                {% for f in folders %}
+                    <div id="ctl-{{ f }}">
+                        {% with folder=f,
+                            status=statuses.get(f),
+                            last_seen_val=last_seen.get(f),
+                            default_window=default_window %}
+                            {% include "_controls.html" %}
+                        {% endwith %}
+                    </div>
+                {% endfor %}
+            </aside>
+
+            <!-- React mounts -->
+            <main class="card">
+                <div id="app"></div>
+            </main>
+        </div>
+
+        <!-- London time script (same idea as index.html) -->
+        <script>
+            function humanTime(ms) {
+                const d = new Date(ms);
+                const pad = (n) => String(n).padStart(2, "0");
+                return (
+                    d.getFullYear() +
+                    "-" +
+                    pad(d.getMonth() + 1) +
+                    "-" +
+                    pad(d.getDate()) +
+                    " " +
+                    pad(d.getHours()) +
+                    ":" +
+                    pad(d.getMinutes()) +
+                    ":" +
+                    pad(d.getSeconds())
+                );
+            }
+
+            function tickLondon() {
+                try {
+                    // Render London time regardless of local machine timezone
+                    const now = new Date();
+                    const parts = new Intl.DateTimeFormat("en-GB", {
+                        timeZone: "Europe/London",
+                        year: "numeric",
+                        month: "2-digit",
+                        day: "2-digit",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        second: "2-digit",
+                        hour12: false,
+                    }).formatToParts(now);
+
+                    const get = (t) => parts.find((p) => p.type === t)?.value || "00";
+                    const s =
+                        `${get("year")}-${get("month")}-${get("day")} ` +
+                        `${get("hour")}:${get("minute")}:${get("second")}`;
+
+                    const el = document.getElementById("lt");
+                    if (el) el.textContent = s;
+                } catch (e) {
+                    // fallback: local time
+                    const el = document.getElementById("lt");
+                    if (el) el.textContent = humanTime(Date.now());
+                }
+            }
+
+            tickLondon();
+            setInterval(tickLondon, 1000);
+
+            const restartButton = document.getElementById("restart-app-button");
+            const restartStatus = document.getElementById("restart-app-status");
+
+            restartButton.addEventListener("click", async () => {
+                const confirmed = window.confirm(
+                    "Restart TCA?"
+                );
+
+                if (!confirmed) {
+                    return;
+                }
+
+                restartButton.disabled = true;
+                restartStatus.textContent = "Stopping workers and restarting...";
+
+                try {
+                    const response = await fetch("c", {
+                        method: "POST",
+                        headers: {
+                            "Accept": "application/json"
+                        }
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+
+                    restartStatus.textContent =
+                        "Restarting. Waiting for TCA to come back...";
+                    
+                    waitForApp();
+                } catch (error) {
+                    restartButton.disabled = false;
+                    restartStatus.textContent =
+                    "Restart request failed. Please check console logs.";
+
+                    console.error("Restart failed:", error);
+                }
+            });
+
+            async function waitForApp() {
+
+                restartStatus.textContent =
+                    "TCA is restarting. Please wait...";
+                
+                // give enough time for the app to recover
+                await new Promise (resolve => setTimeout(resolve,8000));
+
+                const maximumAttempts = 20;
+                for (let attempt = 1; attempt <= maximumAttempts; attempt++) {
+                    try {
+                        const response = await fetch("/", {
+                            method: "GET",
+                            cache: "no-store"
+                        });
+
+                        if (response.ok) {
+                            window.location.reload();
+                            return;
+                        }
+                    } catch (error) {
+                        // Expected while the app is restarting.
+                        // When the app is restarting, the server temporarily goes offline.
+                        // During that time, the fetch("/") request inside the polling loop will fail
+                        // and throw a network error.
+                        // Without this catch block, that error would break out of the loop and crash the function
+                        // By catching the error and doing nothing with it, the code allows the loop to
+                        // ignore the temporary downtime and keep trying every second
+                        // until the server finally wakes back up
+                        // The comment is just there to let anyone reading the code know that
+                        // ignoring the error on purpose is intended behavior.
+                    }
+
+                    await new Promise(resolve => setTimeout(resolve, 2000));
+                }
+
+                restartButton.disabled = false;
+                restartStatus.textContent =
+                    "TCA is taking longer than expected. Try refreshing the page.";
+            }
+        </script>
+
+        <!-- React bundle -->
+        <script type="module" src="/static/react-dist/assets/react_stream.js?v=04072026"></script>
+    </body>
+</html>

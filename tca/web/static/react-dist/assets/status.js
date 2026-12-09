@@ -1,0 +1,1 @@
+import{c as n,j as t}from"./client-D_Hk8W8X.js";function r(){return t.jsx("span",{style:{display:"inline-block",padding:"2px 8px",borderRadius:999,fontSize:12,border:"1px solid currentColor"},children:"Connected"})}const e=document.getElementById("react-status");e&&n.createRoot(e).render(t.jsx(r,{}));

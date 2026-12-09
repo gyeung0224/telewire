@@ -1,0 +1,17 @@
+<div class="flex">
+  <!-- ctl-{{folder}} is the bit on the side column that describe the folders-->
+  <!-- note that form method is still used by React ver coz it's the only way to post start/stop--> 
+  <form method="post" action="/start" hx-post="/start" hx-target="#ctl-{{folder}}" hx-swap="innerHTML" class="inline">
+    <input type="hidden" name="folder" value="{{folder}}">
+    <input type="number" name="window" min="0" max="360" value="{{default_window}}" style="width:5rem">
+    <button class="primary" {% if status=='running' %}disabled{% endif %}>Start</button>
+  </form>
+  <form method="post" action="/stop" hx-post="/stop" hx-target="#ctl-{{folder}}" hx-swap="innerHTML" class="inline">
+    <input type="hidden" name="folder" value="{{folder}}">
+    <button {% if status!='running' %}disabled{% endif %}>Stop</button>
+  </form>
+</div>
+<div class="meta">
+  <small>Folder: <strong>{{folder}}</strong></small><br>
+  <small>Status: {{status}}</small>
+</div>
